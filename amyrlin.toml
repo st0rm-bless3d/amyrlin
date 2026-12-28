@@ -1,0 +1,15 @@
+# Copy this to ~/.config/amyrlin.toml and change it.
+
+repo = "you/project"
+hours = "22:00-07:00"
+
+# merge = true
+# checks = ["Tests / test"]
+
+[worker]
+command = ["my-agent", "--no-questions"]
+hosts = ["api.example.com"]
+
+# [review]
+# command = ["other-agent", "--read-only"]
+# hosts = ["api.example.org"]

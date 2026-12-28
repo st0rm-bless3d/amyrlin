@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amyrlin"
+description = "Give GitHub issues to a coding agent overnight and review pull requests in the morning"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dynamic = ["version"]
+
+[project.scripts]
+amyrlin = "amyrlin.__main__:main"
+
+[project.urls]
+Source = "https://github.com/st0rm-bless3d/amyrlin"
+
+[tool.setuptools]
+packages = ["amyrlin"]
+
+[tool.setuptools.dynamic]
+version = { attr = "amyrlin.VERSION" }
+
+[tool.setuptools.package-data]
+amyrlin = ["prompt.md"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

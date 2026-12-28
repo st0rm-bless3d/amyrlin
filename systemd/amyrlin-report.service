@@ -1,0 +1,8 @@
+[Unit]
+Description=Amyrlin: send the report
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/amyrlin report --send
+EnvironmentFile=-%h/.config/amyrlin.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
