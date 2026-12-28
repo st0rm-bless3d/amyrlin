@@ -30,6 +30,7 @@ class Job:
         self.head = self.remote = self.pull = None
         self.owner = self.done = None  # why a person is needed; how the issue ended
         self.reviews = self.comments = 0
+        self.late = False  # the time is over
         self.stale = False  # the clone is older than a change that was merged from it
 
     def prepare(self):
@@ -56,6 +57,8 @@ class Job:
             raise Failure(f"the text is longer than {TEXT:,} characters")
         if self.owner or self.done:
             raise Failure("the work on this issue has ended")
+        if self.late:
+            raise Failure("the time for this run is over")
         return method(arg.strip())
 
     def do_check(self, arg):

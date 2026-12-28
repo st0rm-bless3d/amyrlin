@@ -297,8 +297,10 @@ class Loop:
                 size, moved = new, now
             if new > LOG:
                 return "it wrote too much output"
-            if now - start > self.config.minutes * 60 and not broker.busy:
-                return f"it ran longer than {self.config.minutes} minutes"
+            if now - start > self.config.minutes * 60:
+                job.late = True  # a request in progress may end, a new one is refused
+                if not broker.busy:
+                    return f"it ran longer than {self.config.minutes} minutes"
             if now - max(moved, broker.seen, gate.seen) > self.config.silence * 60:
                 return f"it did nothing for {self.config.silence} minutes"
             if now - asked > 60 and not broker.busy:
@@ -315,7 +317,7 @@ class Loop:
         """Write down how the run ended, on GitHub and here."""
         number, url = issue["number"], record.get("url") or issue["html_url"]
         if not job.done and not job.owner and record.get("merged") and record.get("released") and not job.head \
-                and end != "stopped":
+                and end not in ("stopped", "cancelled"):
             self.github.comment(number, f"Merged: {url}")
             self.github.close(number)
             job.done = "merged"

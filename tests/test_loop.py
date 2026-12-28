@@ -6,6 +6,7 @@ import pytest
 from conftest import FakeGitHub, git
 
 from amyrlin import loop as loops
+from amyrlin.config import Command
 
 FIX = """
 cat > /tmp/prompt
@@ -161,7 +162,6 @@ def test_only_issues_and_comments_of_the_owners_count(make):
 def test_commands_of_the_owner(make, tmp_path):
     FakeGitHub.add(7)
     loop = make("""amyrlin run "restart web"; amyrlin run "restart db" || amyrlin run "restart 'web' x" """)
-    from amyrlin.config import Command
     loop.config.commands["restart"] = Command(["bash", "-c", f"echo {{arg}} >> {tmp_path}/ran"], ["web"])
     loop.run(once=True)
     assert (tmp_path / "ran").read_text() == "web\n"
@@ -184,6 +184,26 @@ def test_a_silent_agent_is_stopped(make):
     began = time.monotonic()
     loop.run(once=True)
     assert time.monotonic() - began < 30 and "did nothing" in loop.state.record(7)["notes"]
+
+
+def test_back_to_back_requests_do_not_outlast_the_time(make):
+    FakeGitHub.add(7)
+    loop = make("while true; do amyrlin run slow & amyrlin run slow; done")
+    loop.config.commands["slow"] = Command(["sleep", "2"], [])
+    loop.config.minutes = 0.05
+    start = time.monotonic()
+    loop.run(once=True)
+    assert time.monotonic() - start < 20
+    assert "it ran longer" in loop.state.record(7)["notes"]
+
+
+def test_a_cancelled_run_leaves_the_issue_alone(make, monkeypatch):
+    FakeGitHub.add(7)
+    loop = make(FIX + "amyrlin merge", **MERGE)
+    monkeypatch.setattr(loop, "watch", lambda process, *_: process.wait() and None or "cancelled")
+    loop.run(once=True)
+    assert FakeGitHub.pulls[0]["merged"] and not FakeGitHub.said
+    assert FakeGitHub.items[7]["state"] == "open"
 
 
 def test_a_secret_does_not_leave(make, monkeypatch):
